@@ -202,6 +202,7 @@ class GameApp {
     });
 
     document.getElementById('btn-abandon').addEventListener('click', () => {
+      document.getElementById('pause-modal').classList.add('hidden');
       this.engine.triggerGameOver();
     });
 
@@ -233,6 +234,9 @@ class GameApp {
   }
 
   showScreen(screenId) {
+    if (screenId !== 'game-screen') {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+    }
     document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
     const target = document.getElementById(screenId);
     if (target) target.classList.remove('hidden');

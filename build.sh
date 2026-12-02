@@ -13,5 +13,13 @@ end
 
 combined << "\n})();\n"
 File.write("bundle.js", combined, encoding: "UTF-8")
+
+# Bust browser cache on bundle.js in index.html
+if File.exist?("index.html")
+  html = File.read("index.html", encoding: "UTF-8")
+  html.gsub!(/src="bundle\.js(?:\?v=\d+)?"/, "src=\"bundle.js?v=#{Time.now.to_i}\"")
+  File.write("index.html", html, encoding: "UTF-8")
+end
+
 puts "bundle.js successfully built! Size: #{File.size("bundle.js")} bytes"
 '

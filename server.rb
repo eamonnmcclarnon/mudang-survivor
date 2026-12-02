@@ -9,12 +9,15 @@ PORT = 8080
 DOC_ROOT = File.expand_path(__dir__)
 SAVE_FILE = File.join(DOC_ROOT, 'save.json')
 
-# Create WEBrick server with silent access logs for clean console
+# Create WEBrick server with silent access logs and no-cache headers for development
 server = WEBrick::HTTPServer.new(
   Port: PORT,
   DocumentRoot: DOC_ROOT,
   Logger: WEBrick::Log.new($stderr, WEBrick::Log::WARN),
-  AccessLog: []
+  AccessLog: [],
+  RequestCallback: proc { |_req, res|
+    res['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+  }
 )
 
 # API endpoint for persistent disk saving across browsers and sessions
