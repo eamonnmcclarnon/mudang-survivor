@@ -207,7 +207,8 @@ class GameApp {
 
     // Game Over / Victory Modal Return
     document.getElementById('btn-return-shrine').addEventListener('click', () => {
-      document.getElementById('gameover-modal').classList.add('hidden');
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+      this.engine.state = 'title';
       this.showScreen('title-screen');
       this.updateJadeDisplays();
     });

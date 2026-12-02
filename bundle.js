@@ -4967,11 +4967,13 @@ class GameEngine {
   }
 
   triggerGameOver() {
+    if (this.state === 'gameover' || this.state === 'victory') return;
     this.state = 'gameover';
     this.sound.stopBGM();
+    this.onStateChange('gameover');
     const newlyUnlocked = this.progression.recordRunResults({
       kills: this.kills,
-      level: this.player.level,
+      level: this.player ? this.player.level : 1,
       survivalSeconds: Math.floor(this.elapsedTime),
       jadeCollected: this.jadeCollectedThisRun,
       bossesDefeated: this.bossesDefeatedThisRun,
@@ -4981,7 +4983,7 @@ class GameEngine {
     this.onGameOver({
       victory: false,
       kills: this.kills,
-      level: this.player.level,
+      level: this.player ? this.player.level : 1,
       survivalSeconds: Math.floor(this.elapsedTime),
       jadeGained: this.jadeCollectedThisRun,
       newlyUnlocked,
@@ -4989,13 +4991,15 @@ class GameEngine {
   }
 
   triggerVictory() {
+    if (this.state === 'gameover' || this.state === 'victory') return;
     this.state = 'victory';
     this.sound.stopBGM();
     this.sound.playLevelUp();
+    this.onStateChange('victory');
 
     const newlyUnlocked = this.progression.recordRunResults({
       kills: this.kills,
-      level: this.player.level,
+      level: this.player ? this.player.level : 1,
       survivalSeconds: Math.floor(this.elapsedTime),
       jadeCollected: this.jadeCollectedThisRun + 1000, // Victory bonus jade!
       bossesDefeated: this.bossesDefeatedThisRun,
@@ -5005,7 +5009,7 @@ class GameEngine {
     this.onGameOver({
       victory: true,
       kills: this.kills,
-      level: this.player.level,
+      level: this.player ? this.player.level : 1,
       survivalSeconds: Math.floor(this.elapsedTime),
       jadeGained: this.jadeCollectedThisRun + 1000,
       newlyUnlocked,
@@ -5947,7 +5951,8 @@ class GameApp {
 
     // Game Over / Victory Modal Return
     document.getElementById('btn-return-shrine').addEventListener('click', () => {
-      document.getElementById('gameover-modal').classList.add('hidden');
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+      this.engine.state = 'title';
       this.showScreen('title-screen');
       this.updateJadeDisplays();
     });
